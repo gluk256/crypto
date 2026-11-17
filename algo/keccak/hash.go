@@ -142,8 +142,8 @@ func (k *Keccak512) AddEntropy(e uint64) {
 }
 
 func (k *Keccak512) RandUint64() uint64 {
+	j := k.a[24] % 25 // this step is not important, but nice to have
 	permute(&k.a)
-	j := k.a[24] % 25
 	res := k.a[j]
 	permute(&k.a)
 	return res
