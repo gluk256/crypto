@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/crypto/sha3"
+
 	"github.com/gluk256/crypto/algo/primitives"
 )
 
@@ -63,6 +65,18 @@ func TestHash(t *testing.T) {
 		s := fmt.Sprintf("%x", res)
 		if s != expected[i] {
 			t.Fatalf("failed advanced test number %d, result: \n[%x]", i, res)
+		}
+	}
+}
+
+func TestHashVsLibrary(t *testing.T) {
+	for i, text := range input {
+		libHash := sha3.NewLegacyKeccak512()
+		libHash.Write([]byte(text))
+		exp := libHash.Sum(nil)
+		hash := Digest([]byte(text), 64)
+		if !bytes.Equal(hash, exp) {
+			t.Fatalf("failed test number %d, result: \n[%x] \n[%x]", i, hash, exp)
 		}
 	}
 }
