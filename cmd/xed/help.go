@@ -70,12 +70,14 @@ func helpEditor() {
 	fmt.Println("I:\t insert line (secure input)")
 	fmt.Println("e:\t extend line (append to the end of certain line)")
 	fmt.Println("E:\t extend line (secure input)")
-	fmt.Println("c:\t cut line (delete from the end)")
+	fmt.Println("t:\t truncate line")
 	fmt.Println("b:\t insert empty line")
 	fmt.Println("bb:\t append empty line")
 	fmt.Println("B:\t append empty line")
 	fmt.Println("d:\t delete lines")
 	fmt.Println("D:\t delete lines range")
+	fmt.Println("cv:\t copy line [ctrl+c, ctrl+v]")
+	fmt.Println("xv:\t move line [ctrl+x, ctrl+v]")
 	fmt.Println("LL:\t delete all empty lines")
 	fmt.Println("m:\t merge lines")
 	fmt.Println("s:\t split a line")
@@ -194,8 +196,8 @@ func processCommand(cmd string, prev string) string {
 		LineExtend(args, false)
 	case "E": // editor: extend line cryptic
 		LineExtend(args, true)
-	case "c": // editor: cut line (delete from the end)
-		LineCut(args)
+	case "t": // editor: truncate line
+		LineTruncate(args)
 	case "b": // editor: insert empty line
 		LineInsertSpace(args)
 	case "B": // editor: append empty line
@@ -206,6 +208,10 @@ func processCommand(cmd string, prev string) string {
 		LinesDelete(args)
 	case "D": // editor: delete lines range
 		LinesDeleteRange(args)
+	case "cv": // copy+paste (ctrl+c, ctrl+v)
+		LineCopy(args, false)
+	case "xv": // cut+paste (ctrl+x, ctrl+v)
+		LineCopy(args, true)
 	case "LL": // editor: delete all empty lines
 		DeleteEmptyLines()
 	case "m": // editor: merge lines

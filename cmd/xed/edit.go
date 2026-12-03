@@ -122,6 +122,17 @@ func deleteLineAtIndex(ln int) {
 	}
 }
 
+func getLineAtIndex(ln int) []byte {
+	i := 0
+	for x := items[cur].console.Front(); x != nil; x = x.Next() {
+		if i == ln {
+			return x.Value.([]byte)
+		}
+		i++
+	}
+	return nil
+}
+
 func parseAndSortIntArgs(arg []string) []int {
 	if len(arg) < 2 {
 		fmt.Println(">>> Error: line number is missing")
@@ -191,7 +202,7 @@ func splitLine(ln, pos int) bool {
 	return false
 }
 
-func cutLine(ln, pos int) bool {
+func truncateLine(ln, pos int) bool {
 	i := 0
 	for x := items[cur].console.Front(); x != nil; x = x.Next() {
 		if i == ln {

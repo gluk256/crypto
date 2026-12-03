@@ -129,6 +129,42 @@ func LinesDeleteRange(arg []string) {
 	}
 }
 
+func LineCopy(arg []string, move bool) {
+	if len(arg) < 3 {
+		fmt.Printf(">>> Error: three params expected, got %d \n", len(arg))
+		return
+	}
+
+	var ok bool
+	var src, dst int
+	src, ok = a2i(arg[1], 0, items[cur].console.Len())
+	if ok {
+		dst, ok = a2i(arg[2], 0, items[cur].console.Len())
+	}
+	if !ok {
+		return
+	}
+
+	s := getLineAtIndex(src)
+	if s == nil {
+		return
+	}
+
+	ok = insertLine(dst, s)
+	if !ok {
+		return
+	}
+
+	if move {
+		if dst < src {
+			src++ // position of the src line changed after insert
+		}
+		deleteLineAtIndex(src)
+	}
+
+	cat()
+}
+
 func LinesPrint(arg []string) {
 	if len(items[cur].src) != 0 && items[cur].console.Len() == 0 {
 		deriveConsoleFromSrc()
@@ -205,7 +241,7 @@ func LineSplit(arg []string) {
 	}
 }
 
-func LineCut(arg []string) {
+func LineTruncate(arg []string) {
 	if len(arg) < 3 {
 		fmt.Printf(">>> Error: three params expected, got %d \n", len(arg))
 		return
@@ -215,7 +251,7 @@ func LineCut(arg []string) {
 	if ok {
 		pos, ok := a2i(arg[2], 0, 100000)
 		if ok {
-			if cutLine(ln, pos) {
+			if truncateLine(ln, pos) {
 				cat()
 			}
 		}
