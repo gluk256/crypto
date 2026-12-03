@@ -150,7 +150,8 @@ func LineCopy(arg []string, move bool) {
 		return
 	}
 
-	ok = insertLine(dst, s)
+	text := string(s)
+	ok = insertLine(dst, []byte(text))
 	if !ok {
 		return
 	}

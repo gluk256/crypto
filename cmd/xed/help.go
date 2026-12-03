@@ -76,8 +76,8 @@ func helpEditor() {
 	fmt.Println("B:\t append empty line")
 	fmt.Println("d:\t delete lines")
 	fmt.Println("D:\t delete lines range")
-	fmt.Println("cv:\t copy line [ctrl+c, ctrl+v]")
-	fmt.Println("xv:\t move line [ctrl+x, ctrl+v]")
+	fmt.Println("cp:\t copy line [ctrl+c, ctrl+v]")
+	fmt.Println("mv:\t move line [ctrl+x, ctrl+v]")
 	fmt.Println("LL:\t delete all empty lines")
 	fmt.Println("m:\t merge lines")
 	fmt.Println("s:\t split a line")
@@ -208,9 +208,9 @@ func processCommand(cmd string, prev string) string {
 		LinesDelete(args)
 	case "D": // editor: delete lines range
 		LinesDeleteRange(args)
-	case "cv": // copy+paste (ctrl+c, ctrl+v)
+	case "cp": // copy+paste (ctrl+c, ctrl+v)
 		LineCopy(args, false)
-	case "xv": // cut+paste (ctrl+x, ctrl+v)
+	case "mv": // move (ctrl+x, ctrl+v)
 		LineCopy(args, true)
 	case "LL": // editor: delete all empty lines
 		DeleteEmptyLines()
