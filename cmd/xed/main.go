@@ -28,8 +28,9 @@ type Content struct {
 }
 
 var (
-	items [NumItems]Content
-	cur   int
+	lastOpenedFile string
+	items          [NumItems]Content
+	cur            int
 )
 
 func initialize() {
@@ -220,6 +221,7 @@ func FileLoad(args []string, show bool) bool {
 		fmt.Printf(">>> Error: %s \n", err)
 		return false
 	}
+	lastOpenedFile = filename
 
 	items[cur].src = b
 	if show {
@@ -235,7 +237,13 @@ func saveData(data []byte) {
 		return
 	}
 
-	filename := getFileName()
+	var filename string
+	if len(lastOpenedFile) > 0 && common.Confirm("Do you want to use existing filename ["+lastOpenedFile+"]?") {
+		filename = lastOpenedFile
+	} else {
+		filename = getFileName()
+	}
+
 	if len(filename) == 0 {
 		fmt.Println(">>> Error: filename is empty")
 		return

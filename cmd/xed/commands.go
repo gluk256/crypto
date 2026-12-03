@@ -8,12 +8,12 @@ import (
 	"github.com/gluk256/crypto/terminal"
 )
 
+const newline = byte('\n')
+
 var BarCol = "   │ ————~~————+————~~————+————~~————+————~~————+————~~————+————~~————+————~~————+————~~————+————~~————+"
 var BarNorm = "   │ ———————————————————————————————————————————————————————————————————————————————————————————————————"
 var Bar = BarNorm
 var defaultPrompt = "Enter text: "
-
-const newline = byte('\n')
 
 func ChangeFrameStyle() {
 	if Bar == BarCol {
