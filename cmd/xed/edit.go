@@ -263,5 +263,6 @@ func getConsoleSizeInBytes(i int) (res int) {
 		s, _ := x.Value.([]byte)
 		res += len(s) + 1 // implicit '\n' character at the end of line
 	}
+	res-- // the last byte is removed [please see content2raw()]
 	return res
 }

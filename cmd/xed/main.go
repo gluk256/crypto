@@ -131,15 +131,16 @@ func getFileName() string {
 	return string(f)
 }
 
-func content2raw(index int, capacity int) []byte {
+func content2raw(index int) []byte {
 	total := getConsoleSizeInBytes(index)
 	if total < 2 {
 		fmt.Println(">>> Error: no content")
 		return nil
 	}
 
-	if total > capacity {
-		capacity = total * 2
+	capacity := primitives.FindNextPowerOfTwo(total) * 2 // in order to prevent reallocation
+	if capacity < 256 {
+		capacity = 256
 	}
 
 	i := 0
@@ -259,7 +260,7 @@ func saveData(data []byte) {
 
 func FileSaveUnencrypted() {
 	if common.Confirm("Do you really want to save plain text?") {
-		b := content2raw(cur, 0)
+		b := content2raw(cur)
 		if b != nil {
 			saveData(b)
 			crutils.AnnihilateData(b)
@@ -268,7 +269,7 @@ func FileSaveUnencrypted() {
 }
 
 func FileSave(secure bool) {
-	b := content2raw(cur, 0)
+	b := content2raw(cur)
 	if len(b) == 0 {
 		fmt.Println(">>> Error: empty content")
 		return
@@ -288,8 +289,8 @@ func FileSaveSteg(secureFace bool, secureSteg bool) {
 		return
 	}
 
-	faceContent := content2raw(face, 0)
-	stegContent := content2raw(steg, len(faceContent)*4)
+	faceContent := content2raw(face)
+	stegContent := content2raw(steg)
 	defer crutils.AnnihilateData(faceContent)
 	defer crutils.AnnihilateData(stegContent)
 	if faceContent == nil {

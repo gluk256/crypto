@@ -300,10 +300,15 @@ func LineExtend(arg []string, cryptic bool) {
 
 func info() {
 	pos := [2]string{"face", "steg"}
+	var consoleSize [2]int
 	fmt.Printf("You are currently at %s \n", pos[cur])
 	for i := range 2 {
-		fmt.Printf("%s: %d lines, %d bytes \n", pos[i], items[i].console.Len(), getConsoleSizeInBytes(i))
+		consoleSize[i] = getConsoleSizeInBytes(i)
+		fmt.Printf("%s: %d lines, %d bytes \n", pos[i], items[i].console.Len(), consoleSize[i])
 	}
+
+	allowedStegSize := primitives.FindNextPowerOfTwo(consoleSize[steg]) - crutils.EncryptedSizeDiff
+	fmt.Printf("AllowedStegSize: %d \n", allowedStegSize) // for more info see FileSaveSteg()
 }
 
 func switchContent() {
