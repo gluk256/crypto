@@ -8,7 +8,7 @@ import (
 )
 
 func help() {
-	fmt.Printf("xed v.3.%d.0.3 (C) 2026 \n", crutils.CipherVersion)
+	fmt.Printf("xed v.3.%d.0.4 (C) 2026 \n", crutils.CipherVersion)
 	fmt.Println("Editor for encrypted files (only works with text file format)")
 	fmt.Println("USAGE: xed [decrytpion_flags] [srcFile] [dstFile]")
 	fmt.Println("\td decryption (default)")
@@ -57,6 +57,7 @@ func helpMisc() {
 	fmt.Println("xdp:\t decrypt steg content (password mode)")
 	fmt.Println("xD:\t decrypt steg content (silent)")
 	fmt.Println("xDp:\t decrypt steg content (silent, password mode)")
+	fmt.Println("cmerge:\t merge content (append to current)")
 	fmt.Println("grep:\t normal grep")
 	fmt.Println("g:\t grep in password mode")
 	fmt.Println("G:\t grep in secure mode")
@@ -178,6 +179,8 @@ func processCommand(cmd string, prev string) string {
 		stegDecrypt(true, true)
 	case "xDp":
 		stegDecrypt(false, true)
+	case "cmerge":
+		contentMerge()
 	case "grep":
 		grep(args, false, false)
 	case "g":

@@ -166,6 +166,19 @@ func LineCopy(arg []string, move bool) {
 	cat()
 }
 
+func contentMerge() {
+	opposite := (cur + 1) % 2
+	if items[opposite].console.Len() != 0 {
+		for x := items[opposite].console.Front(); x != nil; x = x.Next() {
+			text := x.Value.([]byte)
+			items[cur].console.PushBack(text)
+			items[cur].changed = true
+		}
+
+		cat()
+	}
+}
+
 func LinesPrint(arg []string) {
 	if len(items[cur].src) != 0 && items[cur].console.Len() == 0 {
 		deriveConsoleFromSrc()
