@@ -12,14 +12,14 @@ import (
 )
 
 const (
-	offset               = 256
-	CipherVersion        = 2
-	AesKeySize           = 32
-	AesSaltSize          = 12
-	AesEncryptedSizeDiff = 16
-	SaltSize             = 48
-	MinDataSize          = 64
-	EncryptedSizeDiff    = AesEncryptedSizeDiff + SaltSize
+	offset            = 256
+	CipherVersion     = 2
+	AesKeySize        = 32
+	AesSaltSize       = 12
+	AesMacSize        = 16
+	SaltSize          = 48
+	MinDataSize       = 64
+	EncryptedSizeDiff = AesMacSize + SaltSize
 )
 
 const (

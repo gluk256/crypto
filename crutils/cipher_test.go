@@ -99,7 +99,7 @@ func TestAes(t *testing.T) {
 		copy(encrypted4, encrypted)
 
 		diff := len(encrypted) - len(expected)
-		if diff != AesEncryptedSizeDiff {
+		if diff != AesMacSize {
 			t.Fatalf("weird diff: %d", diff)
 		}
 
@@ -107,7 +107,7 @@ func TestAes(t *testing.T) {
 		if !ok {
 			t.Fatal("deep non-equal test failed")
 		}
-		ok = primitives.IsDeepNotEqual(encrypted[AesEncryptedSizeDiff:], data, len(data))
+		ok = primitives.IsDeepNotEqual(encrypted[AesMacSize:], data, len(data))
 		if !ok {
 			t.Fatal("deep non-equal test failed")
 		}
@@ -196,8 +196,8 @@ func TestEncryptionMain(t *testing.T) {
 		t.Fatal("deep non-equal test failed")
 	}
 	paddedSize := primitives.FindNextPowerOfTwo(sz + 4)
-	if len(encyprted) != paddedSize*2+SaltSize+AesEncryptedSizeDiff {
-		t.Fatalf("len(encyprted) failed [%d vs. %d]", len(encyprted), sz*2+SaltSize+AesEncryptedSizeDiff)
+	if len(encyprted) != paddedSize*2+SaltSize+AesMacSize {
+		t.Fatalf("len(encyprted) failed [%d vs. %d]", len(encyprted), sz*2+SaltSize+AesMacSize)
 	}
 
 	d2 := make([]byte, len(encyprted))
@@ -306,7 +306,7 @@ func BenchmarkAES(b *testing.B) {
 		if err != nil {
 			b.Fatal(err.Error())
 		}
-		if len(encrypted)-sz != AesEncryptedSizeDiff {
+		if len(encrypted)-sz != AesMacSize {
 			b.Fatalf("unexpected size diff: %d", len(encrypted)-sz)
 		}
 	}
