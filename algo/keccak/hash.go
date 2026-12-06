@@ -136,15 +136,19 @@ func Digest(src []byte, sz int) []byte {
 // working with entropy ////////////////////////////////////////////
 
 func (k *Keccak512) AddEntropy(e uint64) {
-	j := (k.a[0] + e) % 25
+	// the first 9 integers (72 bytes) might have been already revealed, work only with the hidden data
+	j := (k.a[20] % 16) + 9 // j is in the range: [9...24]
 	k.a[j] ^= e
 	permute(&k.a)
+	k.squeeze()
 }
 
 func (k *Keccak512) RandUint64() uint64 {
-	j := k.a[24] % 25 // this step is not important, but nice to have
-	permute(&k.a)
+	// reveal one of the first nine integers of the array (Rate = 72 bytes), the rest must remain hidden
+	permute(&k.a)    // the first 72 bytes might have been already revealed via previous Read() call
+	j := k.a[23] % 9 // this step is not important, but nice to have
 	res := k.a[j]
 	permute(&k.a)
+	k.squeeze()
 	return res
 }
