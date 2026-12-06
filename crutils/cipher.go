@@ -14,6 +14,7 @@ import (
 const (
 	offset            = 256
 	CipherVersion     = 2
+	MarkSize          = 4
 	AesKeySize        = 32
 	AesSaltSize       = 12
 	AesMacSize        = 16

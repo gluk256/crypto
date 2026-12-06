@@ -51,7 +51,7 @@ func addPadding(data []byte, newSize int, mark bool) ([]byte, error) {
 	sz := len(data)
 	dataPlusMark := sz
 	if mark {
-		dataPlusMark += 4
+		dataPlusMark += MarkSize
 	}
 
 	if newSize <= 0 {
@@ -79,7 +79,7 @@ func addPadding(data []byte, newSize int, mark bool) ([]byte, error) {
 
 func removePadding(data []byte) ([]byte, error) {
 	sz := len(data)
-	if sz < 4 {
+	if sz < MarkSize {
 		return data, errors.New("Can not remove padding")
 	}
 	b := rcx.Bytes2uint(data[sz-2], data[sz-1])
