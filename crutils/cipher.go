@@ -19,7 +19,7 @@ const (
 	AesSaltSize       = 12
 	AesMacSize        = 16
 	SaltSize          = 48
-	MinDataSize       = 64
+	MinDataSize       = 32
 	EncryptedSizeDiff = AesMacSize + SaltSize
 )
 
@@ -165,7 +165,7 @@ func Encrypt(key []byte, data []byte) ([]byte, error) {
 func EncryptSteg(key []byte, data []byte, steg []byte) (res []byte, err error) {
 	data, _ = addPadding(data, 0, true)
 	if len(data) < len(steg) { // four bytes for padding size
-		return nil, fmt.Errorf("data size is less than necessary [%d vs. %d]", len(data), len(steg)+4)
+		return nil, fmt.Errorf("data size is less than necessary [%d vs. %d]", len(data), len(steg))
 	}
 
 	// Ecrypted steg content must be indistinguishable from random gamma (mark = false).

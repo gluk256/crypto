@@ -8,7 +8,7 @@ import (
 )
 
 func help() {
-	fmt.Printf("xed v.3.%d.0.5 (C) 2026 \n", crutils.CipherVersion)
+	fmt.Printf("xed v.3.%d.0.12 (C) 2026 \n", crutils.CipherVersion)
 	fmt.Println("Editor for encrypted files (only works with text file format)")
 	fmt.Println("USAGE: xed [decrytpion_flags] [srcFile] [dstFile]")
 	fmt.Println("\td decryption (default)")

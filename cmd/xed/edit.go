@@ -213,7 +213,7 @@ func truncateLine(ln, pos int) bool {
 			}
 
 			crutils.AnnihilateData(s[pos:])
-			s = s[:pos]
+			x.Value = s[:pos]
 			items[cur].changed = true
 			return true
 		}
@@ -263,6 +263,6 @@ func getConsoleSizeInBytes(i int) (res int) {
 		s, _ := x.Value.([]byte)
 		res += len(s) + 1 // implicit '\n' character at the end of line
 	}
-	res-- // the last byte is removed [please see content2raw()]
+	res-- // the last byte is removed - see content2raw()
 	return res
 }

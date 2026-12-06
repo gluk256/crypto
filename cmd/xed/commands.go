@@ -170,8 +170,9 @@ func contentMerge() {
 	opposite := (cur + 1) % 2
 	if items[opposite].console.Len() != 0 {
 		for x := items[opposite].console.Front(); x != nil; x = x.Next() {
-			text := x.Value.([]byte)
-			items[cur].console.PushBack(text)
+			line := x.Value.([]byte)
+			text := string(line)
+			items[cur].console.PushBack([]byte(text))
 			items[cur].changed = true
 		}
 
@@ -298,18 +299,30 @@ func LineExtend(arg []string, cryptic bool) {
 	crutils.AnnihilateData(s)
 }
 
+func getMaxStegSize(faceSize int) int {
+	paddedFaceSize := primitives.FindNextPowerOfTwo(faceSize + crutils.MarkSize) // same as spacing size
+	maxEncryptedStegWithSpacingCapacity := paddedFaceSize                        // same as spacing size
+	maxStegSizeWithMark := maxEncryptedStegWithSpacingCapacity / 4
+	if maxStegSizeWithMark < crutils.MinDataSize {
+		return 0
+	}
+	return maxStegSizeWithMark - crutils.MarkSize
+}
+
 func info() {
 	pos := [2]string{"face", "steg"}
 	var consoleSize [2]int
-	fmt.Printf("You are currently at %s \n", pos[cur])
+	fmt.Printf("> You are currently at %s \n", pos[cur])
 	for i := range 2 {
 		consoleSize[i] = getConsoleSizeInBytes(i)
-		fmt.Printf("%s: %d lines, %d bytes \n", pos[i], items[i].console.Len(), consoleSize[i])
+		fmt.Printf("> %s: %d lines, %d bytes \n", pos[i], items[i].console.Len(), consoleSize[i])
 	}
 
-	paddedFaceSize := primitives.FindNextPowerOfTwo(consoleSize[face] + crutils.MarkSize) // same as spacing size
-	allowedStegSize := paddedFaceSize - crutils.EncryptedSizeDiff - crutils.MarkSize
-	fmt.Printf("AllowedStegSize: %d \n", allowedStegSize) // for more info see FileSaveSteg()
+	maxStegSize := getMaxStegSize(consoleSize[face])
+	fmt.Printf("> AllowedStegSize: %d \n", maxStegSize)
+	if maxStegSize < crutils.MinDataSize-crutils.MarkSize {
+		fmt.Printf("> Warning: AllowedStegSize is less than MinDataSize [%d] \n", crutils.MinDataSize-crutils.MarkSize)
+	}
 }
 
 func switchContent() {

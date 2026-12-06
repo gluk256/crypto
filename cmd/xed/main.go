@@ -297,11 +297,15 @@ func FileSaveSteg(secureFace bool, secureSteg bool) {
 		return
 	}
 
-	paddedFaceSize := primitives.FindNextPowerOfTwo(len(faceContent) + crutils.MarkSize) // same as spacing size
-	allowedStegSize := paddedFaceSize - crutils.EncryptedSizeDiff - crutils.MarkSize
-	if len(stegContent) > allowedStegSize {
-		fmt.Println(">>> Error: plain text is too small in comparison with steganographic content")
-		fmt.Printf(">>> FaceSize = %d, StegSize = %d, AllowedStegSize = %d \n", len(faceContent), len(stegContent), allowedStegSize)
+	maxStegSize := getMaxStegSize(len(faceContent))
+	if maxStegSize < crutils.MinDataSize-crutils.MarkSize {
+		fmt.Println(">>> Error: face is too small, can not accomodate any steg")
+		fmt.Printf(">>> FaceSize = %d, StegSize = %d, MaxStegSize = %d, MinDataSize = %d \n",
+			len(faceContent), len(stegContent), maxStegSize, crutils.MinDataSize-crutils.MarkSize)
+		return
+	} else if len(stegContent) > maxStegSize {
+		fmt.Println(">>> Error: face size is too small in comparison with steganographic content")
+		fmt.Printf(">>> FaceSize = %d, StegSize = %d, AllowedStegSize = %d \n", len(faceContent), len(stegContent), maxStegSize)
 		return
 	}
 
