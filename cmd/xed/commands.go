@@ -307,7 +307,8 @@ func info() {
 		fmt.Printf("%s: %d lines, %d bytes \n", pos[i], items[i].console.Len(), consoleSize[i])
 	}
 
-	allowedStegSize := primitives.FindNextPowerOfTwo(consoleSize[steg]) - crutils.EncryptedSizeDiff
+	paddedFaceSize := primitives.FindNextPowerOfTwo(consoleSize[face] + crutils.MarkSize) // same as spacing size
+	allowedStegSize := paddedFaceSize - crutils.EncryptedSizeDiff - crutils.MarkSize
 	fmt.Printf("AllowedStegSize: %d \n", allowedStegSize) // for more info see FileSaveSteg()
 }
 
