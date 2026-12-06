@@ -149,4 +149,7 @@ func TestPowerOfTwo(t *testing.T) {
 	if FindNextPowerOfTwo(999999) != 1048576 {
 		t.Fatal("FindNextPowerOfTwo failed")
 	}
+	if FindNextPowerOfTwo(4096) != 4096 {
+		t.Fatal("FindNextPowerOfTwo endge case failed")
+	}
 }
