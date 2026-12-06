@@ -8,6 +8,28 @@ import (
 	"github.com/gluk256/crypto/crutils"
 )
 
+/* ----------------------------------------------------------------------------------------------
+Encrypt(data)
+	- add 4 bytes for the PaddingMark, then addPadding (expand the data to the next power-of-two)
+	- addSpacing (may constain steg): double the size
+	- encrypt
+		- EncryptInplaceKeccak
+		- EncryptInplaceRCX
+		- EncryptAES: add MAC (16 bytes)
+		- EncryptInplaceKeccak
+		- append salt (48 bytes)
+
+Decrypt(data)
+	- decrypt
+		- remove salt (48 bytes)
+		- EncryptInplaceKeccak
+		- DecryptAES: remove MAC (16 bytes)
+		- DecryptInplaceRCX
+		- EncryptInplaceKeccak
+	- splitSpacing: half the size
+	- removePadding (assuming the last 4 bytes contain the raw data size)
+-----------------------------------------------------------------------------------------------*/
+
 func TestDecryptFile(t *testing.T) {
 	// this test decrypts 4 levels of a single file
 	var err error
