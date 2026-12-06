@@ -166,7 +166,12 @@ func EncryptSteg(key []byte, data []byte, steg []byte) (res []byte, err error) {
 	if len(data) < len(steg) { // four bytes for padding size
 		return nil, fmt.Errorf("data size is less than necessary [%d vs. %d]", len(data), len(steg)+4)
 	}
-	steg, err = addPadding(steg, len(data), false) // mark = false (steg content must be indistinguishable from random gamma)
+
+	// Ecrypted steg content must be indistinguishable from random gamma (mark = false).
+	// NB: when you decrypt the steg constent, you will find its mark inside.
+	// So, the size of unencrypted steg is known, but the size of encrypted you need to guess.
+	// Luckily, there are only a handful of possible standard sizes.
+	steg, err = addPadding(steg, len(data), false)
 	if err != nil {
 		return nil, err
 	}

@@ -49,17 +49,17 @@ func splitSpacing(data []byte) ([]byte, []byte) {
 // the size of content before encryption must be power of two
 func addPadding(data []byte, newSize int, mark bool) ([]byte, error) {
 	sz := len(data)
-	requiredSize := sz
+	dataPlusMark := sz
 	if mark {
-		requiredSize += 4
+		dataPlusMark += 4
 	}
 
 	if newSize <= 0 {
-		newSize = primitives.FindNextPowerOfTwo(requiredSize)
+		newSize = primitives.FindNextPowerOfTwo(dataPlusMark)
 		if newSize < MinDataSize {
 			newSize = MinDataSize
 		}
-	} else if newSize < requiredSize {
+	} else if newSize < dataPlusMark {
 		return data, errors.New("padding failed: new size is too small")
 	}
 
