@@ -284,24 +284,24 @@ func FileSave(secure bool) {
 }
 
 func FileSaveSteg(secureFace bool, secureSteg bool) {
-	if steg < 0 || items[steg].console.Len() == 0 {
-		fmt.Println(">>> Error: steganographic content does not exist")
-		return
-	}
-
 	faceContent := content2raw(face)
 	stegContent := content2raw(steg)
 	defer crutils.AnnihilateData(faceContent)
 	defer crutils.AnnihilateData(stegContent)
+
 	if faceContent == nil {
+		fmt.Println(">>> Error: face content does not exist")
+		return
+	} else if stegContent == nil {
+		fmt.Println(">>> Error: steganographic content does not exist")
 		return
 	}
 
-	encrypedStegSize := len(stegContent) + crutils.EncryptedSizeDiff
-	allowedStegSize := primitives.FindNextPowerOfTwo(len(faceContent))
-	if encrypedStegSize > allowedStegSize {
-		fmt.Printf(">>> Error: plain text is too small in comparison with steganographic content ")
-		fmt.Printf("[%d vs. %d] \n", len(faceContent), len(stegContent))
+	paddedFaceSize := primitives.FindNextPowerOfTwo(len(faceContent) + crutils.MarkSize) // same as spacing size
+	allowedStegSize := paddedFaceSize - crutils.EncryptedSizeDiff - crutils.MarkSize
+	if len(stegContent) > allowedStegSize {
+		fmt.Println(">>> Error: plain text is too small in comparison with steganographic content")
+		fmt.Printf(">>> FaceSize = %d, StegSize = %d, AllowedStegSize = %d \n", len(faceContent), len(stegContent), allowedStegSize)
 		return
 	}
 
