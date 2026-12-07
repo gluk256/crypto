@@ -8,7 +8,7 @@ import (
 )
 
 func help() {
-	fmt.Printf("xed v.3.%d.1.2 (C) 2026 \n", crutils.CipherVersion)
+	fmt.Printf("xed v.3.%d.1.3 (C) 2026 \n", crutils.CipherVersion)
 	fmt.Println("Editor for encrypted files (only works with text file format)")
 	fmt.Println("USAGE: xed [decrytpion_flags] [srcFile] [dstFile]")
 	fmt.Println("\td decryption (default)")
@@ -30,10 +30,12 @@ func helpMisc() {
 	fmt.Println("rr:\t repeat the previous command")
 	fmt.Println("info:\t display diagnostic info")
 	fmt.Println("ii:\t display diagnostic info")
+	fmt.Println("ire:\t check if recursive encryption is possibe")
 	fmt.Println("clear:\t wipe the screen")
 	fmt.Println("\\ or /:\t change frame style")
 	fmt.Println("reset:\t reset current content")
 	fmt.Println("sw:\t switch content")
+	fmt.Println("lvl:\t move to level N")
 	fmt.Println("ls:\t list current directory contents")
 	fmt.Println("cat:\t print content")
 	fmt.Println("cc:\t print content")
@@ -49,6 +51,8 @@ func helpMisc() {
 	fmt.Println("fx:\t file encrypt & save steg")
 	fmt.Println("fpx:\t file encrypt & save steg (face: password mode)")
 	fmt.Println("fpp:\t file encrypt & save steg (password mode)")
+	fmt.Println("frex:\t recursive encrypt and save all")
+	fmt.Println("frep:\t recursive encrypt and save all (password mode)")
 	fmt.Println("cd:\t decrypt loaded content")
 	fmt.Println("cdp:\t decrypt loaded content (password mode)")
 	fmt.Println("cD:\t decrypt loaded content (silent)")
@@ -57,7 +61,9 @@ func helpMisc() {
 	fmt.Println("xdp:\t decrypt steg content (password mode)")
 	fmt.Println("xD:\t decrypt steg content (silent)")
 	fmt.Println("xDp:\t decrypt steg content (silent, password mode)")
-	fmt.Println("cmerge:\t merge content (append to current)")
+	fmt.Println("red:\t recursive decryption")
+	fmt.Println("rep:\t recursive decryption (password mode)")
+	fmt.Println("merge:\t merge content (append to current)")
 	fmt.Println("grep:\t normal grep")
 	fmt.Println("g:\t grep in password mode")
 	fmt.Println("G:\t grep in secure mode")
@@ -121,12 +127,14 @@ func processCommand(cmd string, prev string) string {
 		switchContent()
 	case "sw":
 		switchContent()
-	case "lvl": // todo: add to help
+	case "lvl":
 		LevelMove(args)
 	case "info":
 		info()
 	case "ii":
 		info()
+	case "ire":
+		findHighestLevelOfRecursiveEncryption()
 	case "ls":
 		ls()
 	case "cat":
@@ -169,8 +177,7 @@ func processCommand(cmd string, prev string) string {
 		FileSaveAllRecursively(true)
 	case "fsap": // todo: add to help ////////////////////////////////////////////////////////////////////////////
 		FileSaveAllRecursively(false)
-	case "chrh": // todo: add to help // check hierarchy of recursive encryption /////////////////////////////////
-		findHighestLevelOfRecursiveEncryption()
+
 	case "cd":
 		contentDecrypt(true, false)
 	case "cdp":
@@ -187,11 +194,11 @@ func processCommand(cmd string, prev string) string {
 		stegDecrypt(true, true)
 	case "xDp":
 		stegDecrypt(false, true)
-	case "rxd": // todo: add to help ///////////////////////////////////////////////////////////////////////
+	case "red":
 		recursiveDecrypt(true)
-	case "rxdp": // todo: add to help //////////////////////////////////////////////////////////////////////
+	case "redp":
 		recursiveDecrypt(false)
-	case "cmerge":
+	case "merge":
 		contentMerge()
 	case "grep":
 		grep(args, false, false)
