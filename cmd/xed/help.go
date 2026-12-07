@@ -173,11 +173,10 @@ func processCommand(cmd string, prev string) string {
 		FileSaveSteg(false, true)
 	case "fpp":
 		FileSaveSteg(false, false)
-	case "fsar": // todo: add to help ////////////////////////////////////////////////////////////////////////////
+	case "fsar":
 		FileSaveAllRecursively(true)
-	case "fsap": // todo: add to help ////////////////////////////////////////////////////////////////////////////
+	case "fsap":
 		FileSaveAllRecursively(false)
-
 	case "cd":
 		contentDecrypt(true, false)
 	case "cdp":
