@@ -13,11 +13,7 @@ import (
 	"github.com/gluk256/crypto/terminal"
 )
 
-const (
-	NumItems = 2
-	steg     = 1
-	face     = 0
-)
+const NumItems = 64
 
 type Content struct {
 	key     []byte
@@ -31,9 +27,12 @@ var (
 	lastOpenedFile string
 	items          [NumItems]Content
 	cur            int
+	face           int
+	steg           int
 )
 
 func initialize() {
+	steg = 1
 	for i := range NumItems {
 		items[i].console = list.New()
 	}
@@ -123,7 +122,7 @@ func getKey(index int, cryptic bool, checkExisting bool) (res []byte, err error)
 }
 
 func getFileName() string {
-	fmt.Println("Enter file name: ")
+	fmt.Print("Enter file name: ")
 	f := terminal.PlainTextInput()
 	if f == nil {
 		return string("")
@@ -132,7 +131,7 @@ func getFileName() string {
 }
 
 func content2raw(index int) []byte {
-	total := getConsoleSizeInBytes(index)
+	total := getConsoleSizeInBytes(index) + 64 // allow some extra space for data (e.g. newlines) which later will be deleted
 	if total < 2 {
 		fmt.Println(">>> Error: no content")
 		return nil
@@ -283,6 +282,86 @@ func FileSave(secure bool) {
 	}
 }
 
+func processNextLevel(level int, encryptedSteg []byte, secure bool) []byte {
+	moveToLevel(level)
+	faceContent := content2raw(cur)
+	if faceContent == nil {
+		fmt.Printf(">>> Error at level %d: content does not exist", cur)
+		return nil
+	}
+	defer crutils.AnnihilateData(faceContent)
+
+	fmt.Printf("Level %d encryption: ", cur)
+	key, err := getKey(cur, secure, true)
+	if err != nil {
+		fmt.Printf(">>> Error:%s", err.Error())
+		return nil
+	}
+	if len(key) == 0 {
+		fmt.Println(">>> Error: wrong key")
+		return nil
+	}
+
+	res, err := crutils.EncryptSteg(key, faceContent, encryptedSteg)
+	if err != nil {
+		fmt.Printf(">>> Error encrypting cur: %s\n", err)
+		return nil
+	}
+	if level == 0 {
+		return res
+	}
+	return processNextLevel(level-1, res, secure)
+}
+
+func checkRecursiveSizeCompatibility(arr []int) bool {
+	for i, v := range arr {
+		if i > 0 {
+			maxStegSize := getMaxStegSize(arr[i-1])
+			if v > maxStegSize {
+				fmt.Printf(">>> The size of level %d is incompatible with lower level size \n", i)
+				fmt.Printf(">>> lower = %d, cur = %d, allowed = %d \n", arr[i-1], v, maxStegSize)
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func findHighestLevelOfRecursiveEncryption() int {
+	var sizes [NumItems]int
+	upper := -1
+	for i := 0; i < NumItems; i++ {
+		sz := getConsoleSizeInBytes(i)
+		if sz > 1 {
+			upper = i
+			sizes[i] = sz
+		} else {
+			break
+		}
+	}
+	if upper > 0 {
+		if !checkRecursiveSizeCompatibility(sizes[:upper]) {
+			return -1
+		}
+	}
+	fmt.Printf(">>> detected %d levels of proper-sized content \n", upper+1)
+	return upper
+}
+
+func FileSaveAllRecursively(secure bool) {
+	upper := findHighestLevelOfRecursiveEncryption()
+	if upper < 1 {
+		fmt.Println(">>> Error: recursive encryption is impossible")
+		return
+	}
+
+	res := processNextLevel(upper, nil, secure)
+	if res != nil {
+		saveData(res)
+		crutils.AnnihilateData(res)
+	}
+}
+
 func FileSaveSteg(secureFace bool, secureSteg bool) {
 	faceContent := content2raw(face)
 	stegContent := content2raw(steg)
@@ -418,11 +497,67 @@ func stegDecrypt(secure bool, mute bool) bool {
 
 	items[steg].src = b
 	items[steg].pad = ss2
-	items[steg].key = key
 	cur = steg
 	deriveConsoleFromSrc()
 	if !mute {
 		cat()
 	}
 	return true
+}
+
+func recursiveDecrypt(secure bool) {
+	if steg >= NumItems-1 {
+		fmt.Println(">>> Error: step up impossible")
+		return
+	}
+
+	stegContent := make([]byte, len(items[cur].pad))
+	copy(stegContent, items[cur].pad)
+
+	next := cur + 1
+	key, err := getKey(next, secure, false)
+	if err != nil {
+		fmt.Printf(">>> Error: %s \n", err.Error())
+		return
+	}
+	if len(key) == 0 {
+		fmt.Println(">>> Error: wrong key")
+		return
+	}
+
+	b, ss2, err := crutils.DecryptStegContentOfUnknownSize(key, stegContent)
+	if err != nil {
+		fmt.Printf(">>> Error: %s\n", err)
+		return
+	}
+
+	items[next].src = b
+	items[next].pad = ss2
+	moveToLevel(next)
+	return
+}
+
+func LevelMove(arg []string) {
+	if len(arg) < 2 {
+		fmt.Printf(">>> Error: two params expected, got %d \n", len(arg))
+	} else {
+		lvl, ok := a2i(arg[1], 0, NumItems)
+		if ok {
+			moveToLevel(lvl)
+		}
+	}
+}
+
+func moveToLevel(i int) {
+	draw := (cur != i)
+	if i < (NumItems-1) && i >= 0 {
+		cur = i
+		face = i
+		steg = i + 1
+		if draw {
+			cat()
+		}
+	} else {
+		fmt.Printf(">>> Error: moving to level %d is impossible \n", i)
+	}
 }

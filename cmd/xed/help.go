@@ -8,7 +8,7 @@ import (
 )
 
 func help() {
-	fmt.Printf("xed v.3.%d.0.12 (C) 2026 \n", crutils.CipherVersion)
+	fmt.Printf("xed v.3.%d.1.2 (C) 2026 \n", crutils.CipherVersion)
 	fmt.Println("Editor for encrypted files (only works with text file format)")
 	fmt.Println("USAGE: xed [decrytpion_flags] [srcFile] [dstFile]")
 	fmt.Println("\td decryption (default)")
@@ -121,6 +121,8 @@ func processCommand(cmd string, prev string) string {
 		switchContent()
 	case "sw":
 		switchContent()
+	case "lvl": // todo: add to help
+		LevelMove(args)
 	case "info":
 		info()
 	case "ii":
@@ -157,12 +159,18 @@ func processCommand(cmd string, prev string) string {
 		FileSave(true)
 	case "fp": // file encrypt & save
 		FileSave(false)
-	case "fx": // file save steg
+	case "fx":
 		FileSaveSteg(true, true)
-	case "fpx": // file save steg
+	case "fpx":
 		FileSaveSteg(false, true)
-	case "fpp": // file save steg
+	case "fpp":
 		FileSaveSteg(false, false)
+	case "fsar": // todo: add to help ////////////////////////////////////////////////////////////////////////////
+		FileSaveAllRecursively(true)
+	case "fsap": // todo: add to help ////////////////////////////////////////////////////////////////////////////
+		FileSaveAllRecursively(false)
+	case "chrh": // todo: add to help // check hierarchy of recursive encryption /////////////////////////////////
+		findHighestLevelOfRecursiveEncryption()
 	case "cd":
 		contentDecrypt(true, false)
 	case "cdp":
@@ -179,6 +187,10 @@ func processCommand(cmd string, prev string) string {
 		stegDecrypt(true, true)
 	case "xDp":
 		stegDecrypt(false, true)
+	case "rxd": // todo: add to help ///////////////////////////////////////////////////////////////////////
+		recursiveDecrypt(true)
+	case "rxdp": // todo: add to help //////////////////////////////////////////////////////////////////////
+		recursiveDecrypt(false)
 	case "cmerge":
 		contentMerge()
 	case "grep":
